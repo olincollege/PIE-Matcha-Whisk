@@ -19,7 +19,6 @@ int solenoidPin = 8;  // solenoid valve will be connected to pin D8
 int matchaPos = 0;    // stores matcha dispenser position
 int matchaMax = 180;  // stores maximum position that matcha dispenser will reach
 
-int xSteps = 0;             // number of steps that the arm will move in the x-axis
 const int xStepsMax = 100;  // maximum number of steps taken in the x-axis
 const int zStepsMax = 200;  // maximum number of steps taken in the z-axis
 int zSteps = 0;             // number of steps that the arm will move in the z-axis
@@ -85,12 +84,8 @@ void loop() {
 
   // whisks back and forth a given amount of times
   for (whiskCount = 0; whiskCount <= whiskCountMax; whiskCount++) {
-    for (xSteps = 0; xSteps <= xStepsMax; xSteps++) {
-      xMotor->step(1, FORWARD, SINGLE);
-    }
-    for (xSteps = xStepsMax + 1; xSteps >= 1; xSteps--) {
-      xMotor->step(1, BACKWARD, SINGLE);
-    }
+    xMotor->step(xStepsMax, FORWARD, SINGLE);
+    xMotor->step(xStepsMax, BACKWARD, SINGLE);
   }
 
   // reset number of steps we've taken
