@@ -88,9 +88,6 @@ void loop() {
     xMotor->step(xStepsMax, BACKWARD, SINGLE);
   }
 
-  // reset number of steps we've taken
-  xSteps = 0;
-
   // reset amount of time whisk has moved
   whiskCount = 0;
 
