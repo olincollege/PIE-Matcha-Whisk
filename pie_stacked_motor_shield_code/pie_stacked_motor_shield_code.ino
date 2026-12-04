@@ -19,7 +19,7 @@ int solenoidPin = 8;  // solenoid valve will be connected to pin D8
 int matchaPos = 0;    // stores matcha dispenser position
 int matchaMax = 180;  // stores maximum position that matcha dispenser will reach
 
-const int xStepsMax = 100;  // maximum number of steps taken in the x-axis
+const int xStepsMax = 150;  // maximum number of steps taken in the x-axis
 const int zStepsMax = 200;  // maximum number of steps taken in the z-axis
 int zSteps = 0;             // number of steps that the arm will move in the z-axis
 
@@ -35,7 +35,7 @@ void setup() {
   AFMSbot.begin();  // start the bottom shield
   AFMStop.begin();  // start the top shield
 
-  xMotor->setSpeed(50);   // sets x-axis motor speed to 50 rpm
+  xMotor->setSpeed(1000);   // sets x-axis motor speed to 50 rpm
   zMotor1->setSpeed(75);  // sets z-axis motor speed to 100 rpm
   zMotor2->setSpeed(75);  // sets z-axis motor speed to 100 rpm
 
