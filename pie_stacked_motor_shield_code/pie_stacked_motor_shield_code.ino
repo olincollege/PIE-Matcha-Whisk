@@ -20,7 +20,7 @@ int matchaPos = 0;    // stores matcha dispenser position
 int matchaMax = 180;  // stores maximum position that matcha dispenser will reach
 
 const int xStepsMax = 150;  // maximum number of steps taken in the x-axis
-const int zStepsMax = 200;  // maximum number of steps taken in the z-axis
+const int zStepsMax = 2000;  // maximum number of steps taken in the z-axis
 int zSteps = 0;             // number of steps that the arm will move in the z-axis
 
 const int whiskCountMax = 5;  // maximum amount of times the whisk will move back and forth
@@ -76,7 +76,7 @@ void loop() {
   // arm moves down into bowl
   for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
     zMotor1->step(1, BACKWARD, SINGLE);
-    zMotor2->step(1, BACKWARD, SINGLE);
+    zMotor2->step(1, FORWARD, SINGLE);
   }
 
   // reset number of steps we've taken
@@ -94,7 +94,7 @@ void loop() {
   // arm moves up out of bowl
   for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
     zMotor1->step(1, FORWARD, SINGLE);
-    zMotor2->step(1, FORWARD, SINGLE);
+    zMotor2->step(1, BACKWARD, SINGLE);
   }
 
   // reset number of steps we've taken
