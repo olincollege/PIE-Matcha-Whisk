@@ -19,11 +19,11 @@ int solenoidPin = 8;  // solenoid valve will be connected to pin D8
 int matchaPos = 0;    // stores matcha dispenser position
 int matchaMax = 180;  // stores maximum position that matcha dispenser will reach
 
-const int xStepsMax = 150;  // maximum number of steps taken in the x-axis
-const int zStepsMax = 1500;  // maximum number of steps taken in the z-axis
+const int xStepsMax = 200;  // maximum number of steps taken in the x-axis
+const int zStepsMax = 2300;  // maximum number of steps taken in the z-axis
 int zSteps = 0;             // number of steps that the arm will move in the z-axis
 
-const int whiskCountMax = 20;  // maximum amount of times the whisk will move back and forth
+const int whiskCountMax = 30;  // maximum amount of times the whisk will move back and forth
 int whiskCount = 0;            // amount of times the whisk has gone back and forth
 const int waterTime = 0;       // amount of time that water will dispense for
 
@@ -36,7 +36,7 @@ void setup() {
   AFMStop.begin();  // start the top shield
 
   Wire.begin();
-  Wire.setClock(200000);  // set i2C clock frequency
+  Wire.setClock(100000);  // set i2C clock frequency
 
 
   xMotor->setSpeed(750);   // sets x-axis motor speed to 750 rpm
@@ -72,7 +72,7 @@ void loop() {
   whiskCount = 0;
 
   // reset i2C clock frequency
-  Wire.setClock(200000);  
+  Wire.setClock(100000);  
 
   // arm moves up out of bowl
   for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
@@ -84,5 +84,5 @@ void loop() {
   zSteps = 0;
 
   // wait 5 seconds before redoing the loop
-  delay(5000);
+  delay(10000);
 }
