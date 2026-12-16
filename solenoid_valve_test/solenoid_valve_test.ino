@@ -27,15 +27,15 @@ const int ledPin = 8;
 // the setup function runs once when you press reset or power the board
 void setup() {
   // initialize digital pin LED_BUILTIN as an output.
-  digitalWrite(ledPin, HIGH);  // change state of the LED by setting the pin to the HIGH voltage level
+  digitalWrite(ledPin, LOW);  // change state of the LED by setting the pin to the HIGH voltage level
   pinMode(ledPin, OUTPUT);
 }
 
 // the loop function runs over and over again forever
 void loop() {
-  delay(5000);                      // wait for a second
-  digitalWrite(ledPin, LOW);  // change state of the LED by setting the pin to the HIGH voltage level
-  delay(5000);                      // wait for a second
-    digitalWrite(ledPin, HIGH);  // change state of the LED by setting the pin to the HIGH voltage level
+  delay(1000);                      // wait for a second
+  digitalWrite(ledPin, HIGH);  // change state of the LED by setting the pin to the HIGH voltage level
+  delay(1000);                      // wait for a second
+    digitalWrite(ledPin, LOW);  // change state of the LED by setting the pin to the HIGH voltage level
 
 }
