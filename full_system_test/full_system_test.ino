@@ -17,17 +17,17 @@ Servo matchaServo;  // servo for matcha dispenser
 int solenoidPin = 8;  // solenoid valve will be connected to pin D8
 
 int matchaPos = 0;    // stores matcha dispenser position
-int matchaMax = 200;  // stores maximum position that matcha dispenser will reach
+int matchaMax = 180;  // stores maximum position that matcha dispenser will reach
 
 const int xStepsMax = 200;   // maximum number of steps taken in the x-axis
-const int zStepsMax = 2150;  // maximum number of steps taken in the z-axis
+const int zStepsMax = 1500;  // maximum number of steps taken in the z-axis
 int zSteps = 0;              // number of steps that the arm will move in the z-axis
 
-const int whiskCountMax = 3;  // maximum amount of times the whisk will move back and forth
+const int whiskCountMax = 25;  // maximum amount of times the whisk will move back and forth
 int whiskCount = 0;            // amount of times the whisk has gone back and forth
 int fastWhiskCount = 0;
 int slowWhiskCount = 0;
-const int waterTime = 1000;       // amount of time that water will dispense for
+const int waterTime = 5000;       // amount of time that water will dispense for
 int dispense = 0;
 
 void setup() {
@@ -41,7 +41,7 @@ void setup() {
   Wire.begin();
   Wire.setClock(100000);  // set i2C clock frequency
 
-  zMotor1->setSpeed(300);
+  zMotor1->setSpeed(250);
   zMotor2->setSpeed(300);  // sets z-axis motor speed to 300 rpm
 
   digitalWrite(solenoidPin, LOW);  // ensures solenoid valve starts as closed
@@ -51,42 +51,26 @@ void setup() {
 }
 
 void loop() {
-  delay(2000);
-
-
-    // matcha dispenser closes
-  for (matchaPos = matchaMax; matchaPos >= 0; matchaPos -= 1) {
-    matchaServo.write(matchaPos);
-    delay(3);
-  }
-
-  delay(1000);
-
   // matcha dispenser opens
-  for (matchaPos = 0; matchaPos <= matchaMax; matchaPos += 1) {
-    matchaServo.write(matchaPos);
-    delay(3);
-  }
-
-  delay(1000);
-
-  // matcha dispenser closes
   for (matchaPos = matchaMax; matchaPos >= 0; matchaPos -= 1) {
     matchaServo.write(matchaPos);
     delay(3);
   }
   
+  // wait 1 second
   delay(1000);
 
-  // matcha dispenser opens
+  // matcha dispenser closes
   for (matchaPos = 0; matchaPos <= matchaMax; matchaPos += 1) {
     matchaServo.write(matchaPos);
     delay(3);
   }
 
+  // wait 1 second
+  delay(1000);
 
-  // waits 2 seconds before water dispenser sequence starts
-  delay(200000000);
+  // wait 2 seconds before water dispenser sequence starts
+  delay(2000);
 
   // water valve opens
   digitalWrite(solenoidPin, HIGH);
@@ -97,9 +81,10 @@ void loop() {
   // water valve closes
   digitalWrite(solenoidPin, LOW);
 
-  delay(1000);
+  // wait 2 seconds
+  delay(2000);
 
-  // arm moves down into bowl
+  // arm moves up out of bowl
   for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
     zMotor1->step(1, BACKWARD, SINGLE);
     zMotor2->step(1, FORWARD, SINGLE);
@@ -108,42 +93,64 @@ void loop() {
   // reset number of steps we've taken
   zSteps = 0;
 
-  for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
+  // arm moves down into bowl
+  for (zSteps = 0; zSteps <= zStepsMax - 100; zSteps++) {
     zMotor1->step(1, FORWARD, SINGLE);
     zMotor2->step(1, BACKWARD, SINGLE);
-    }
+  }
 
   // reset number of steps we've taken
   zSteps = 0;
 
-  delay(2000000);
+  // wait 2 seconds
+  delay(2000);
   
-  Wire.begin();
-  Wire.setClock(400000);  // set i2C clock frequency
+  // set i2C clock frequency so x-axis can go faster
+  Wire.setClock(400000);  
 
-  
   // whisks back and forth a given amount of times
   for (whiskCount = 0; whiskCount < whiskCountMax; whiskCount++) {
-    xMotor->setSpeed(700);   // sets x-axis motor speed to 750 rpm
+    // sets x-axis motor speed to 2900 rpm
+    xMotor->setSpeed(2900);   
+    // whisks slowly twice
     for (slowWhiskCount = 0; slowWhiskCount < 2; slowWhiskCount++) {
       xMotor->step(xStepsMax, FORWARD, DOUBLE);
       xMotor->step(xStepsMax * 2, BACKWARD, DOUBLE);
       xMotor->step(xStepsMax, FORWARD, DOUBLE);
     }
+    
+    // resets count of amount of times we've whisked slowly
     slowWhiskCount = 0;
 
-    xMotor->setSpeed(800);   // sets x-axis motor speed to 750 rpm
+    // sets x-axis motor speed to 3000 rpm
+    xMotor->setSpeed(3000);   
+
+    // whisks fast twice
     for (fastWhiskCount = 0; fastWhiskCount < 3; fastWhiskCount++) {
       xMotor->step(45, FORWARD, DOUBLE);
       xMotor->step(45 * 2, BACKWARD, DOUBLE);
       xMotor->step(45, FORWARD, DOUBLE);
     }
+
+    // resets count of amount of times we've whisked fast
     fastWhiskCount = 0;
   }
 
-  // reset amount of time whisk has moved
+  // reset amount of time we have whisked
   whiskCount = 0;
 
-  // wait 5 seconds before redoing the loop
-  delay(10000);
+  // wait 2 seconds
+  delay(2000);
+
+  // resets i2C clock frequency
+  Wire.setClock(100000);  
+
+  // moves arm up out of bowl
+  for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
+    zMotor1->step(1, BACKWARD, SINGLE);
+    zMotor2->step(1, FORWARD, SINGLE);
+    }
+
+  // reset number of steps we've taken
+  zSteps = 0;
 }
