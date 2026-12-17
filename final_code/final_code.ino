@@ -114,9 +114,6 @@ void loop() {
     delay(3);
   }
 
-  // wait 1 second
-  delay(1000);
-
   // wait 2 seconds before water dispenser sequence starts
   delay(2000);
 
