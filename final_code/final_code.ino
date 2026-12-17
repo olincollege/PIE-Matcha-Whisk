@@ -129,16 +129,6 @@ void loop() {
   // wait 2 seconds
   delay(2000);
 
-  // arm moves up out of bowl
-  for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
-    checkStop();
-    zMotor1->step(1, BACKWARD, SINGLE);
-    zMotor2->step(1, FORWARD, SINGLE);
-  }
-
-  // reset number of steps we've taken
-  zSteps = 0;
-
   // arm moves down into bowl
   for (zSteps = 0; zSteps <= zStepsMax - 100; zSteps++) {
     zMotor1->step(1, FORWARD, SINGLE);
