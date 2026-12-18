@@ -16,6 +16,8 @@ Servo matchaServo;  // servo for matcha dispenser
 
 int solenoidPin = 8;  // solenoid valve will be connected to pin D8
 
+const int buttonPin = 7; // start and stop button 
+
 int matchaPos = 0;    // stores matcha dispenser position
 int matchaMax = 180;  // stores maximum position that matcha dispenser will reach
 
@@ -27,9 +29,38 @@ const int whiskCountMax = 30;  // maximum amount of times the whisk will move ba
 int whiskCount = 0;            // amount of times the whisk has gone back and forth
 const int waterTime = 0;       // amount of time that water will dispense for
 
+// checks if button is pressed during operation
+void checkStop() {
+  if (digitalRead(buttonPin) == LOW) {
+
+    digitalWrite(solenoidPin, LOW);
+    matchaServo.detach();
+
+    Serial.println("MACHINE STOPPED");
+
+    // stop everything until Arduino is reset
+    while (true) {
+      delay(100);
+    }
+  }
+}
+
+// allows button to work during delays
+void waitWithStop(unsigned long duration) {
+  unsigned long start = millis();
+
+  while (millis() - start < duration) {
+    checkStop();
+    delay(1);
+  }
+
+  checkStop();
+}
+
 void setup() {
   while (!Serial);
   Serial.begin(9600);  // set up Serial library at 9600 bps
+  pinMode(buttonPin, INPUT_PULLUP);
   Serial.println("Motor shield connected.");
 
   AFMSbot.begin();  // start the bottom shield
@@ -46,9 +77,32 @@ void setup() {
   pinMode(solenoidPin, OUTPUT);    // sets solenoid pin as an output
 
   matchaServo.attach(9);  // matcha dispenser servo connects to pin D9
+
 }
 
 void loop() {
+<<<<<<< Updated upstream
+=======
+  // wait for button to start machine
+  Serial.println("Waiting for button press");
+
+  while (digitalRead(buttonPin) == LOW) {
+    delay(10);
+  }
+
+  while (digitalRead(buttonPin) == HIGH) {
+    delay(10);
+  }
+
+  // wait for button to be released
+  while (digitalRead(buttonPin) == LOW) {
+    delay(10);
+  }
+
+  delay(30);
+
+  Serial.println("Machine started");
+>>>>>>> Stashed changes
   // matcha dispenser opens
   for (matchaPos = 0; matchaPos <= matchaMax; matchaPos += 1) {
     matchaServo.write(matchaPos);
@@ -86,10 +140,18 @@ void loop() {
   Wire.setClock(400000);
 
   // whisks back and forth a given amount of times
-  for (whiskCount = 0; whiskCount < whiskCountMax; whiskCount++) {
-    xMotor->step(xStepsMax, FORWARD, DOUBLE);
-    xMotor->step(xStepsMax, BACKWARD, DOUBLE);
+ for (whiskCount = 0; whiskCount < whiskCountMax; whiskCount++) {
+
+  for (int i = 0; i < xStepsMax; i++) {
+    checkStop();
+    xMotor->step(1, FORWARD, DOUBLE);
   }
+
+  for (int i = 0; i < xStepsMax; i++) {
+    checkStop();
+    xMotor->step(1, BACKWARD, DOUBLE);
+  }
+}
 
   // reset amount of time whisk has moved
   whiskCount = 0;
@@ -99,6 +161,7 @@ void loop() {
 
   // arm moves up out of bowl
   for (zSteps = 0; zSteps <= zStepsMax; zSteps++) {
+    checkStop (); // NEW
     zMotor1->step(1, BACKWARD, SINGLE);
     zMotor2->step(1, FORWARD, SINGLE);
   }

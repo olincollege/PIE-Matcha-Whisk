@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matcha Whisk · FiveGirls · Olin PIE 2026</title>
+<meta name="description" content="Inside FiveGirls’ automated matcha whisk, from cardboard prototype to a three-motor gantry. Demo, schematics, firmware and build costs.">
+<style>
+:root{--ink:#183e30;--cream:#faf9ef;--leaf:#dce9b8;--line:#c2caba;--green:#50693d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--cream);font:17px/1.62 system-ui,sans-serif}
+html{scroll-padding-top:85px}
+a{color:inherit;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #cf7d33;outline-offset:5px}
+.wrap{width:min(1140px,90%);margin:auto}
+header{position:sticky;top:0;z-index:2;background:var(--cream);border-bottom:1px solid var(--line)}
+header .wrap,nav,.actions,.switch{display:flex;align-items:center;gap:1.4rem}
+header .wrap{justify-content:space-between;min-height:74px}
+header a{text-decoration:none}
+.brand{font:bold 1.7rem Georgia;letter-spacing:-.06em}
+.brand i{color:var(--green)}
+nav{font-size:.91rem;font-weight:600}
+nav a:hover,nav a[aria-current]{text-decoration:underline}
+section{padding:clamp(56px,7vw,105px) 0}
+section.wrap+section.wrap,footer{border-top:1px solid var(--line)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font:normal clamp(2.5rem,5.3vw,4.9rem)/1.04 Georgia,serif;letter-spacing:-.05em;text-wrap:balance}
+h1{font-size:clamp(5rem,9.6vw,9rem);line-height:.87}
+h1 em{color:var(--green)}
+h2{margin-bottom:1.6rem}
+h3{font-size:clamp(1.6rem,2.6vw,2.3rem);margin-bottom:1rem;letter-spacing:-.035em}
+p+p,.actions,figure+p{margin-top:1.1rem}
+.lead{font-size:clamp(1.08rem,1.5vw,1.32rem);max-width:48rem;line-height:1.5}
+.tag,small{display:block;font:bold .75rem/1.5 system-ui;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.1rem}
+.hero,.pair,.three,.film{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px)}
+.hero{grid-template-columns:.9fr 1.1fr;align-items:center;padding-block:5vw}
+.hero .lead{margin-block:1.8rem}
+.hero img{aspect-ratio:1.06;object-fit:cover;border-radius:48% 48% 18px 18px}
+img,video{display:block;width:100%;border-radius:16px}
+figcaption,.note{font-size:.91rem;line-height:1.5;margin-top:.8rem}
+.actions,.switch{flex-wrap:wrap;gap:.65rem}
+.btn,button{background:var(--ink);color:var(--cream);font:600 .95rem system-ui;display:inline-block;text-decoration:none;border:1px solid var(--ink);border-radius:3rem;padding:.85rem 1.35rem;cursor:pointer}
+.btn.alt,button[aria-pressed=false]{background:transparent;color:var(--ink)}
+.btn:hover,button:hover,button[aria-pressed=false]:hover{background:var(--green);color:white}
+.dark{background:var(--ink);color:var(--cream)}
+.dark .tag,.dark strong{color:var(--leaf)}
+.film{grid-template-columns:1.35fr 1fr;align-items:center}
+video{max-width:348px;margin:auto;background:#101d15}
+.film a{color:var(--leaf)}
+.film p{max-width:36rem}
+.three{grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:2.4rem}
+.three img{aspect-ratio:1.23;object-fit:cover;margin-bottom:1.5rem}
+.three img.cad,.pair img.cad{object-fit:contain;background:white}
+.tint{background:#e7efd2}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0}
+.node{padding:1.2rem .8rem;text-align:center;border-radius:14px;background:var(--cream);border:1px solid #aab99c;line-height:1.45}
+.node b{display:block}
+.source{background:var(--ink);color:white}
+.branch{display:grid;gap:0;align-content:start}
+.arrow{text-align:center;font-size:.9rem;padding:.45rem;font-weight:600}
+.arrow:after{content:" ↓"}
+.output{background:var(--leaf)}
+.switch{margin:1.7rem 0 2rem}
+.panel{margin-top:2rem}
+.panel+.panel{border-top:1px solid var(--line);padding-top:2rem}
+.panel[hidden]{display:none}
+figure.wide,.panel .pair,.scroll,details{margin-top:1.7rem}
+.pair img{max-height:420px;object-fit:contain;background:#f0efe3}
+details{border-block:1px solid var(--line);padding:1rem 0}
+summary{cursor:pointer;font-weight:bold}
+details p,details img{margin-top:1rem}
+.scroll{overflow:auto;border-radius:12px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:.94rem;background:#fffef8;line-height:1.45}
+th,td{padding:.83rem 1rem;border-bottom:1px solid #d6dccc;font-variant-numeric:tabular-nums}
+thead{background:var(--ink);color:white}
+tfoot,.group{background:var(--leaf);font-weight:650}
+#bom td:not(:first-child),#bom thead th:not(:first-child){text-align:right;white-space:nowrap}
+#bom td:first-child{min-width:14rem}
+.stats{display:flex;flex-wrap:wrap;gap:2rem 4rem;margin:2rem 0}
+.stats b{display:block;font:2.7rem Georgia;letter-spacing:-.04em}
+footer{padding:3rem 0}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media(max-width:820px){
+header .wrap{flex-direction:column;gap:5px;padding:9px 0}
+nav{width:100%;overflow:auto;justify-content:space-between;gap:9px;font-size:.8rem;padding-bottom:5px}
+.hero,.pair,.film,.three,.flow{grid-template-columns:1fr}
+.hero{padding:3rem 0}
+.hero img{aspect-ratio:1.3;border-radius:18px}
+h1 br{display:none}
+.three img{max-height:360px}
+.branch+.branch{margin-top:1rem}
+button,.btn{padding:.75rem .95rem;font-size:.88rem}
+html{scroll-padding-top:100px}
+}
+@media print{
+header,.actions,.switch,video{display:none}
+.panel[hidden],details>*{display:block!important}
+body,.dark{background:white;color:black;font-size:11pt}
+.dark .tag,.dark strong,.film a{color:black}
+section{padding:1rem 0}
+.scroll{overflow:visible}td,th{padding:4px}
+figure,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<a class="brand" href="#top">Five<i>Girls</i></a>
+<nav aria-label="Project"><a href="#demo">Demo</a><a href="#process">Process</a><a href="#system">System</a><a href="#build">Design</a><a href="#budget">Budget</a><a href="#team">Team</a></nav>
+</div></header>
+<main>
+<section class="wrap hero">
+<div>
+<p class="tag">Olin College · PIE · Fall 2026</p>
+<h1>Matcha <br><em>Whisk</em></h1>
+<p class="lead">What would it take to whisk matcha the way we do by hand? We built a gantry that lowers a bamboo whisk into a bowl and moves it rapidly from side to side.</p>
+<div class="actions"><a class="btn" href="#demo">▶︎ Watch the demo</a><a class="btn alt" href="https://github.com/olincollege/PIE-Matcha-Whisk">GitHub ↗</a></div>
+</div>
+<figure><img src="media/prototype.jpg" alt="Bamboo whisk suspended from a red carriage between two upright lead screws above a clear bowl"><figcaption>Our first gantry assembly, before we installed the dispensers.</figcaption></figure>
+</section>
+<section class="dark" id="demo"><div class="wrap film">
+<div>
+<p class="tag">01 / Final demonstration · 2 min 10 sec</p>
+<h2>Inside the bowl</h2>
+<p class="lead">Our goal was to dispense matcha powder and hot water into one bowl, lower the whisk, mix the drink and lift the whisk clear.</p>
+<p>Watch as the rack and pinion mechanism releases matcha powder, the solenoid valve lets out water, and how the gantry system whisks the matcha.</p>
+<p><strong>What changed at the demo?</strong> Just before presentations, our powder dispenser servo stopped responding on the main setup. We moved it to a second Arduino and laptop. That let us operate the powder gate separately, so the demo still required two controls.</p>
+<p class="note"><a href="media/demo.mp4">Open the silent demo video ↗</a></p>
+</div>
+<video controls playsinline preload="metadata" poster="media/demo.jpg" aria-label="Final matcha whisk demonstration, silent"><source src="media/demo.mp4" type="video/mp4"></video>
+</div></section>
+<section class="wrap" id="process">
+<p class="tag">02 / Design decisions &amp; trade-offs</p>
+<h2>From cardboard to a working whisk</h2>
+<p class="lead">The shape of the bowl set limits on almost every moving part. We needed enough travel to mix across the bowl without striking the rim, and enough clearance to remove it afterward.</p>
+<div class="three">
+<article><img loading="lazy" src="media/cardboard.jpg" alt="Cardboard model of the frame, whisk carriage and bowl"><h3>Start with the bowl</h3>
+<p>We used cardboard to try out the relative positions of the whisk, bowl and frame before committing to hardware. It was quick to move the parts around, but the model couldn’t tell us how much the lift would sway under load.</p></article>
+<article><img loading="lazy" class="cad" src="media/gantry.jpg" alt="CAD model of the horizontal rails supported on two vertical axes"><h3>Lift from both sides</h3>
+<p>Supporting both ends of the rails spread the load across two lead screws. The cost was an extra motor and a new alignment problem. We saw the screws sway during testing, and any difference in travel between the two sides could tilt the whisk.</p></article>
+<article><img loading="lazy" src="media/rack.jpg" alt="White pinion meshing with a straight rack on the powder dispenser"><h3>Test the gate early</h3>
+<p>While we waited for motor hardware, we tested the powder gate on its own. The servo moved the rack successfully in isolation. That gave us a working mechanism to fall back on when the combined setup failed right before the presentation.</p></article>
+</div>
+<div class="pair" style="margin-top:3rem">
+<article><h3>Why stack two shields?</h3>
+<p>We returned the separate motor driver. Each Adafruit shield already includes drivers for two steppers, so a second shield gave us enough channels for all three motors on one Arduino. We could use one library and share the same two communication lines.</p>
+<p>The pair cost $39.90. We also had to solder an address jumper and keep track of which ports belonged to each board when troubleshooting the stack.</p></article>
+<article><h3>Why keep a second laptop?</h3>
+<p>With the presentation about to start, we had time to try the servo on a separate controller. A second laptop let us run that test independently without changing the working gantry setup.</p>
+<p>We gave up automatic timing between the powder gate and the rest of the machine. Someone had to coordinate the two programs, and stopping the main controller wouldn’t stop the gate.</p></article>
+</div>
+</section>
+<section id="system" class="tint"><div class="wrap">
+<p class="tag">03 / System architecture</p>
+<h2>Three paths into one bowl</h2>
+<p class="lead">Follow each column from the software command through the electrical interface to the part that moves. The first two paths share the main Arduino. The third runs independently.</p>
+<div class="flow">
+<div class="branch">
+<div class="node source"><b>Main Arduino · motion</b>Lift and whisk routines</div>
+<div class="arrow">I²C commands</div>
+<div class="node"><b>Stacked shields</b>0x60 · Z1 and Z2<br>0x61 · X</div>
+<div class="arrow">Stepper coil currents</div>
+<div class="node"><b>Three motors</b>Two lead screws and one belt</div>
+<div class="arrow">Vertical and lateral travel</div>
+<div class="node output"><b>Whisk moves in the bowl</b></div>
+</div>
+<div class="branch">
+<div class="node source"><b>Main Arduino · water</b>Timed valve routine</div>
+<div class="arrow">D8 digital output</div>
+<div class="node"><b>TIP120 switch</b>Base resistor and flyback diode</div>
+<div class="arrow">Switched 12 V load</div>
+<div class="node"><b>Solenoid valve</b>Tank, fittings and tubing</div>
+<div class="arrow">Water flow</div>
+<div class="node output"><b>Water enters the bowl</b></div>
+</div>
+<div class="branch">
+<div class="node source"><b>Second laptop &amp; Arduino</b>Separate gate program</div>
+<div class="arrow">Servo control pulses</div>
+<div class="node"><b>Dispenser servo</b>Independent of the main sketch</div>
+<div class="arrow">Shaft rotation</div>
+<div class="node"><b>Rack and pinion</b>Sliding powder gate</div>
+<div class="arrow">Gate opens</div>
+<div class="node output"><b>Powder falls into the bowl</b></div>
+</div>
+</div>
+<div class="pair">
+<div><h3>Data flow</h3><p>In the button sketch, a press on D7 starts the main sequence. The controller sends motor commands over SDA and SCL and switches the water output directly. The operator coordinates the second laptop by hand.</p></div>
+<div><h3>Energy flow</h3><p>USB supplies the main board’s 5 V logic. The two shields take external 12 V motor power in parallel. The valve uses a 12 V circuit. The second laptop connects to the gate controller over USB. We didn’t record the servo’s final supply wiring.</p></div>
+</div>
+<div class="actions"><a class="btn alt" href="https://github.com/olincollege/PIE-Matcha-Whisk/blob/main/system-diagrams.pdf">Earlier system diagrams · PDF ↗</a></div>
+</div></section>
+<section class="wrap" id="build">
+<p class="tag">04 / Build details</p>
+<h2>Under the hood</h2>
+<div class="switch" hidden aria-label="Choose a subsystem" role="group"></div>
+<article class="panel" id="electrical">
+<h3>Electrical design</h3>
+<p class="lead">The Arduino UNO R4 WiFi sends commands to two Adafruit Motor Shields V2 through the stacking headers. The shields share the I²C bus, so each needs its own address.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Controller connections">
+<table><thead><tr><th>Connection</th><th>Location</th><th>Function</th></tr></thead>
+<tbody>
+<tr><th>Lower shield</th><td>0x60 · A0 open</td><td>Z1 on port 1 (M1/M2), Z2 on port 2 (M3/M4)</td></tr>
+<tr><th>Upper shield</th><td>0x61 · A0 soldered closed</td><td>X belt motor on port 1 (M1/M2)</td></tr>
+<tr><th>Start / stop</th><td>D7 to GND</td><td>Normally open button, internal pull-up, LOW when pressed</td></tr>
+<tr><th>Water</th><td>D8</td><td>Control signal to the valve switch</td></tr>
+<tr><th>Powder</th><td>D9 in original sketch</td><td>Moved to the second Arduino for the demo. Final pin unrecorded.</td></tr>
+</tbody></table></div>
+<figure class="wide"><a href="media/gantry.pdf"><img loading="lazy" src="media/gantry.png" alt="Gantry schematic with the Arduino, D7 switch, parallel 12 volt feeds, two addressed shields and three stepper coil pairs"></a><figcaption><a href="media/gantry.pdf">Open the full-resolution gantry schematic · PDF ↗</a></figcaption></figure>
+<div class="pair">
+<div><h3>Power and coil connections</h3>
+<p>Our gantry drawing separates USB logic power from the motor supply. Both VIN jumpers are removed. The two motor inputs share the 12 V supply and common ground. Each four-wire stepper has two coil pairs. One pair goes across each numbered M output, leaving the center ground terminal unused.</p>
+<p>The pushbutton requests a software stop. Motor power remains connected, and the lift can still draw holding current.</p></div>
+<div><h3>Switching the valve</h3>
+<p>The intended switch uses a 1 kΩ resistor between D8 and the TIP120 base. The transistor switches the return side of the coil. The coil sits between +12 V and the collector, with the emitter at common ground. A 1N4004 across the coil has its striped end toward +12 V to carry current as the valve switches off.</p>
+<p>We tested the valve separately. A fixed opening time only gives a repeatable dose if the flow rate stays consistent as the tank empties.</p></div>
+</div>
+<details><summary> Solenoid drawing</summary>
+<p> The line labeled 12 V joins the ground return in the drawing. It also uses an UNO R3 symbol. Our main board was an R4 WiFi. We’ve kept this sketch here to document the design process.</p>
+<a href="media/valve.webp"><img loading="lazy" src="media/valve.webp" alt="Superseded valve schematic with the 12 volt label incorrectly connected to ground"></a></details>
+</article>
+<article class="panel" id="mechanical">
+<h3>Mechanical design</h3>
+<p class="lead">We kept the bowl in one place and moved the whisk around it. That gave the water tube, powder outlet and whisk a common target.</p>
+<div class="pair">
+<figure><img class="cad" loading="lazy" src="media/base.jpg" alt="Base plate CAD showing the circular bowl opening, two motor mounts and upright panel"><figcaption>The base layout sets the distance between the bowl center and both lift motors.</figcaption></figure>
+<div><h3>Frame and lift</h3>
+<p>The final wooden enclosure has a flat base, side walls and a vertical panel with a rectangular opening. The two steppers sit in mounts on either side of the bowl. Their shafts turn vertical lead screws, and the threaded supports travel along those screws with the horizontal rails.</p>
+<p>The screw spacing has to match the distance between the supports. We would start assembly with the crossbar level, check that both sides travel freely, then check the whisk clearance at both ends of the stroke.</p></div>
+<div><h3>Whisk carriage</h3>
+<p>The carriage slides along parallel metal guide rods. A pulley on the X motor drives the belt attached to the carriage. Reversing the motor pulls the whisk across the bowl in the other direction. The rods keep the whisk upright while the belt changes direction.</p>
+<p>The circular cradle locates the bowl under the whisk. A wider sweep can reach more liquid, but it also brings the bamboo tines closer to the sides. The usable stroke depends on how deep the whisk sits.</p></div>
+<figure><img loading="lazy" src="media/valve.jpg" alt="Solenoid valve and tubing wired to a breadboard and Arduino for an isolated test"><figcaption>Water valve bench test before routing the tube into the bowl.</figcaption></figure>
+<div><h3>Powder and water</h3><p>The servo turns a small pinion whose teeth engage a straight rack. The rack slides a gate beneath the powder container. The water path runs from the tank through fittings and tubing to a solenoid valve. The outlet needs to clear the moving carriage throughout its stroke.</p></div>
+<div><h3>Fabrication notes</h3><p>We mocked up the proportions in cardboard and modeled the plate, mounts and rail spacing in CAD. The final assembly combines cut wooden panels, metal guides and shaped plastic holders. The base drawing shows mounting holes for the motor brackets. Our records don’t specify all panel dimensions, fastener sizes or print settings, so the CAD views are layout references.</p></div>
+</div>
+</article>
+<article class="panel" id="software">
+<h3>Software &amp; firmware</h3>
+<p class="lead">The main sketch turns a button press into a series of motor steps and timed outputs. We used step counts to set travel, so the starting position matters every time we run it.</p>
+<div class="actions"><a class="btn" href="https://github.com/olincollege/PIE-Matcha-Whisk/tree/main/final_code">Full project code ↗</a><a class="btn alt" href="https://github.com/olincollege/PIE-Matcha-Whisk">Project repository ↗</a></div>
+<div class="pair">
+<div><h3>Initialization and input</h3>
+<p>In our button test, <code>setup()</code> opens serial at 9600 baud, initializes the shields at 0x60 and 0x61 and configures three 200-step-per-revolution motors. The button uses <code>INPUT_PULLUP</code> and a 30 ms debounce interval to filter contact bounce.</p>
+<p>The first press starts a run. A second press during execution requests a stop. The stop routine closes the valve, detaches the original servo output and leaves the lift energized. The separate demo controller needs its own stop command.</p></div>
+<div><h3>Timing and motion</h3>
+<p>The sketch starts I²C at 100 kHz and switches to 400 kHz for whisking. It alternates single steps between the two Z motors, commanding opposite directions to account for their mounting. The X motor uses double-coil steps.</p>
+<p>Each whisk pass travels one distance to one side, twice that distance across the center, then one distance back. That brings the whisk back to its starting point if it doesn’t miss steps.</p></div>
+</div>
+<div class="scroll" tabindex="0" role="region" aria-label="Bench program settings">
+<table><thead><tr><th>Button test</th><th>Command</th><th>Programmed setting</th></tr></thead>
+<tbody>
+<tr><th>Lift</th><td>2,151 steps per motor per direction</td><td>300 RPM requested</td></tr>
+<tr><th>Water</th><td>Open, then close</td><td>1 second open</td></tr>
+<tr><th>Long sweep</th><td>200-step distance, 2 passes</td><td>700 RPM requested</td></tr>
+<tr><th>Short sweep</th><td>45-step distance, 3 passes</td><td>800 RPM requested</td></tr>
+</tbody></table></div>
+<p class="note">The two sweep patterns repeat for three rounds. RPM values are software requests. We didn’t measure shaft speed under load.</p>
+<div class="pair">
+<div><h3>Before running the code</h3><p>The button test contains long pauses of 200,000,000 ms before dispensing water and 2,000,000 ms before whisking. It also commands both lift directions before the whisk routine. Review those delays and the movement order before attempting a full cycle. The table describes bench settings, separate from the timing visible in the demo.</p></div>
+<div><h3>Dependencies</h3>
+<p>For the main board, use the Arduino IDE with Arduino UNO R4 Boards (Renesas), the bundled <code>Wire.h</code> library for I²C, <a href="https://github.com/adafruit/Adafruit_Motor_Shield_V2_Library">Adafruit Motor Shield V2</a> with Adafruit BusIO, and <a href="https://github.com/arduino-libraries/Servo">Servo</a> for the original gate output. Install the library dependencies offered by Library Manager.</p>
+<p>The separate gate controller runs independently. Its exact board package and demo sketch version weren’t recorded here.</p></div>
+</div>
+</article>
+</section>
+<section class="tint" id="budget"><div class="wrap">
+<p class="tag">05 / Budget</p>
+<h2>Bill of materials</h2>
+<p class="lead">We tracked purchases separately from what another team might spend starting with an empty parts bin.</p>
+<div class="stats"><div><b>$241.04</b>Recorded orders</div><div><b>$8.96</b>Left against $250</div><div><b>$462.38</b>Estimated rebuild</div></div>
+<p class="note">All amounts in USD. On small screens, scroll the table sideways to compare costs.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Bill of materials">
+<table id="bom"><thead><tr><th>Component</th><th>Qty</th><th>Unit</th><th>Recorded</th><th>Rebuild</th></tr></thead>
+<tbody>
+<tr class="group"><th colspan="5">Orders in the project budget</th></tr>
+<tr><td>½-inch solenoid valve</td><td>1</td><td>$55.96</td><td>$55.96</td><td>$55.96</td></tr>
+<tr><td>Lead screw</td><td>2</td><td>$14.99</td><td>$14.99</td><td>$29.98</td></tr>
+<tr><td>Stepper motor</td><td>3</td><td>$14.00</td><td>$42.00</td><td>$42.00</td></tr>
+<tr><td>½-inch tubing</td><td>1</td><td>$16.99</td><td>$16.99</td><td>$16.99</td></tr>
+<tr><td>¼-inch tubing</td><td>1</td><td>—</td><td>$9.99</td><td>$9.99</td></tr>
+<tr><td>Bowl</td><td>1</td><td>$13.99</td><td>$13.99</td><td>$13.99</td></tr>
+<tr><td>Water tank</td><td>1</td><td>$8.99</td><td>$8.99</td><td>$8.99</td></tr>
+<tr><td><a href="https://www.adafruit.com/product/1438">Adafruit Motor Shield V2 · 1438 ↗</a></td><td>2</td><td>$19.95</td><td>$39.90</td><td>$39.90</td></tr>
+<tr><td>½-to-¼-inch valve adapter</td><td>1</td><td>$9.99</td><td>$9.99</td><td>$9.99</td></tr>
+<tr><td>Valve connection</td><td>2</td><td>$8.04</td><td>$16.08</td><td>$16.08</td></tr>
+<tr><td>Transistor · TIP120 in drawing</td><td>1</td><td>$2.17</td><td>$2.17</td><td>$2.17</td></tr>
+<tr><td>Food-safe epoxy resin</td><td>1</td><td>$9.99</td><td>$9.99</td><td>$9.99</td></tr>
+<tr class="group"><th colspan="5">Unpriced parts · estimated replacement costs</th></tr>
+<tr><td><a href="https://store.arduino.cc/products/uno-r4-wifi">UNO R4 WiFi · ABX00087 ↗</a></td><td>1</td><td>$28.00</td><td>—</td><td>$28.00</td></tr>
+<tr><td>Second Arduino · model unspecified</td><td>1</td><td>$25.00</td><td>—</td><td>$25.00</td></tr>
+<tr><td>12 V DC supply</td><td>1</td><td>$20.00</td><td>—</td><td>$20.00</td></tr>
+<tr><td>Servo</td><td>1</td><td>$12.00</td><td>—</td><td>$12.00</td></tr>
+<tr><td>Belt and pulley set</td><td>1</td><td>$14.00</td><td>—</td><td>$14.00</td></tr>
+<tr><td>Bamboo whisk</td><td>1</td><td>$12.00</td><td>—</td><td>$12.00</td></tr>
+<tr><td>Wood panels and frame fasteners</td><td>1</td><td>$25.00</td><td>—</td><td>$25.00</td></tr>
+<tr><td>Guide rods, bearings, couplers and nuts · set</td><td>1</td><td>$28.00</td><td>—</td><td>$28.00</td></tr>
+<tr><td>Rack, pinion and hopper materials</td><td>1</td><td>$8.00</td><td>—</td><td>$8.00</td></tr>
+<tr><td>Whisk holder, bowl cradle and mounts · set</td><td>1</td><td>$12.00</td><td>—</td><td>$12.00</td></tr>
+<tr><td>Wire, connectors and stacking headers · set</td><td>1</td><td>$8.00</td><td>—</td><td>$8.00</td></tr>
+<tr><td>Breadboard</td><td>1</td><td>$5.00</td><td>—</td><td>$5.00</td></tr>
+<tr><td>USB cable</td><td>2</td><td>$4.00</td><td>—</td><td>$8.00</td></tr>
+<tr><td>Normally open pushbutton</td><td>1</td><td>$1.00</td><td>—</td><td>$1.00</td></tr>
+<tr><td>1 kΩ resistor</td><td>1</td><td>$0.10</td><td>—</td><td>$0.10</td></tr>
+<tr><td>1N4004 diode</td><td>1</td><td>$0.25</td><td>—</td><td>$0.25</td></tr>
+</tbody>
+<tfoot><tr><th colspan="3">Total</th><td>$241.04</td><td>$462.38</td></tr></tfoot></table></div>
+<div class="pair" style="margin-top:2rem">
+<div><h3>How we counted orders</h3>
+<p>The sheet lists two lead screws at $14.99 each with a line total of $14.99. We preserved that entry for spending and counted both for the rebuild. The ¼-inch tubing has a line total only. Recorded orders don’t establish the amount reimbursed.</p>
+<p>We excluded the returned $6.89 driver, unplaced orders for powder ($10.99) and a tank fitting ($27.96), and tentative acrylic.</p></div>
+<div><h3>How we estimated a rebuild</h3>
+<p>A dash in the recorded column means no purchase cost was listed. We treated those parts as available at no additional project charge for this estimate. Their exact source and whether they were donated are unconfirmed.</p>
+<p>We included an allowance for all paid hardware and listed unpriced parts separately. These estimates exclude laptops, shop tools, ingredients, tax and shipping. Part numbers appear where we could identify them.</p></div>
+</div>
+</div></section>
+<section id="team" class="wrap">
+<p class="tag">06 / FiveGirls · Olin College of Engineering</p>
+<h2>Ameya, Hai, Katelyn, Nerissa &amp; Zara</h2>
+<div class="pair"><p class="lead">We split the work across mechanical design, electrical integration and software. Each subteam set its own schedule around our shared deadlines.</p>
+<p>We met twice a week outside class and used a shared spreadsheet to track individual goals and team progress. At our integration check-in, we realized we needed to put parts together sooner. The servo problem made that lesson concrete. Next time we’d reserve a full rehearsal with every actuator connected to its intended controller.</p></div>
+</section>
+</main>
+<footer><div class="wrap"><span>FiveGirls · Principles of Integrated Engineering · 2026</span><a href="#top">Back to top ↑</a></div></footer>
+<script>
+// Without JavaScript all three sections remain visible.
+const panels = [...document.querySelectorAll('.panel')];
+const menu = document.querySelector('.switch');
+const buttons = panels.map(panel => {
+  const button = document.createElement('button');
+  button.textContent = panel.querySelector('h3').textContent;
+  button.setAttribute('aria-controls', panel.id);
+  button.addEventListener('click', () => {
+    show(panel);
+    history.replaceState(null, '', '#' + panel.id);
+  });
+  menu.append(button);
+  return button;
+});
+function show(active) {
+  panels.forEach((panel, i) => {
+    panel.hidden = panel !== active;
+    buttons[i].setAttribute('aria-pressed', String(panel === active));
+  });
+}
+function followLink() {
+  const target = panels.find(panel => '#' + panel.id === location.hash);
+  if (target) {
+    show(target);
+    document.getElementById('build').scrollIntoView();
+  }
+}
+menu.hidden = false;
+show(panels[0]);
+followLink();
+window.addEventListener('hashchange', followLink);
+</script>
+</body>
+</html>
